@@ -1,3 +1,5 @@
+using System.Globalization;
+
 namespace Estoque.Domain.Comum;
 
 /// <summary>Violação de uma regra de negócio. A API traduz para 422.</summary>
@@ -21,6 +23,11 @@ public class ConflitoException(string codigo, string mensagem) : Exception(mensa
 
 internal static class Garantir
 {
+    private static readonly CultureInfo PtBr = CultureInfo.GetCultureInfo("pt-BR");
+
+    /// <summary>Quantidade para mensagens: sem zeros à direita do decimal(18,3) e com vírgula decimal.</summary>
+    public static string Qtd(decimal valor) => valor.ToString("0.###", PtBr);
+
     public static void QuantidadePositiva(decimal quantidade)
     {
         if (quantidade <= 0)

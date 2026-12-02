@@ -22,6 +22,14 @@ public class SaldoTests
     }
 
     [Fact]
+    public void Mensagem_de_saldo_insuficiente_formata_quantidade_sem_zeros_e_com_virgula()
+    {
+        var saldo = SaldoCom(8.000m);
+        var ex = Assert.Throws<RegraDeNegocioException>(() => saldo.Sair(12.5m));
+        Assert.Contains("disponível 8, solicitado 12,5", ex.Message);
+    }
+
+    [Fact]
     public void Saida_maior_que_o_disponivel_e_recusada_e_nao_altera_o_saldo()
     {
         var saldo = SaldoCom(5);

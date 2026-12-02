@@ -65,7 +65,7 @@ public sealed class Saldo
             throw new RegraDeNegocioException("quantidade_invalida", "A quantidade contada não pode ser negativa.");
         if (quantidadeContada < QuantidadeReservada)
             throw new RegraDeNegocioException("ajuste_abaixo_do_reservado",
-                $"A contagem ({quantidadeContada}) é menor que o reservado ({QuantidadeReservada}). Cancele reservas antes de ajustar.");
+                $"A contagem ({Garantir.Qtd(quantidadeContada)}) é menor que o reservado ({Garantir.Qtd(QuantidadeReservada)}). Cancele reservas antes de ajustar.");
         var diferenca = quantidadeContada - QuantidadeFisica;
         if (diferenca == 0)
             throw new RegraDeNegocioException("ajuste_sem_diferenca", "A contagem é igual ao saldo atual; não há o que ajustar.");
@@ -74,5 +74,5 @@ public sealed class Saldo
     }
 
     private RegraDeNegocioException SaldoInsuficiente(decimal solicitado) =>
-        new("saldo_insuficiente", $"Saldo disponível insuficiente: disponível {QuantidadeDisponivel}, solicitado {solicitado}.");
+        new("saldo_insuficiente", $"Saldo disponível insuficiente: disponível {Garantir.Qtd(QuantidadeDisponivel)}, solicitado {Garantir.Qtd(solicitado)}.");
 }

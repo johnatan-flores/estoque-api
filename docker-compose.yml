@@ -1,4 +1,4 @@
-# Ambiente local completo: SQL Server + API com dados de exemplo fictícios.
+# Ambiente local completo: SQL Server + API + painel Angular, com dados de exemplo fictícios.
 # Uso: cp .env.example .env  →  edite os valores  →  docker compose up --build
 services:
   sqlserver:
@@ -30,6 +30,13 @@ services:
       Database__PopularDadosExemplo: "true"
     ports:
       - "8080:8080"
+
+  web:
+    build: ./web
+    depends_on:
+      - api
+    ports:
+      - "4200:80"
 
 volumes:
   sqldata:

@@ -6,3 +6,4 @@ tests/
 .github/
 .env
 docs/
+web/

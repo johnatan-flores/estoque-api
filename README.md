@@ -2,9 +2,11 @@
 
 [![CI](https://github.com/johnatan-flores/estoque-api/actions/workflows/ci.yml/badge.svg)](https://github.com/johnatan-flores/estoque-api/actions/workflows/ci.yml)
 
-API de gestão de estoque multi-depósito em que **o saldo nunca é editado diretamente**: ele é sempre consequência de movimentações registradas. O foco do projeto é modelagem de domínio, consistência sob concorrência e testes contra um banco real — não telas.
+Gestão de estoque multi-depósito em que **o saldo nunca é editado diretamente**: ele é sempre consequência de movimentações registradas. O núcleo é a API (modelagem de domínio, consistência sob concorrência e testes contra um banco real); o painel Angular é a forma de operar e consultar o estoque.
 
-**Stack:** .NET 10 (LTS) · ASP.NET Core Minimal APIs · EF Core 10 · SQL Server 2022 · xUnit · Testcontainers · Docker · GitHub Actions
+**Stack:** .NET 10 (LTS) · ASP.NET Core Minimal APIs · EF Core 10 · SQL Server 2022 · Angular 22 · xUnit · Vitest · Testcontainers · Docker · nginx · GitHub Actions
+
+![Painel: saldos por produto e depósito, com alerta de reposição](docs/telas/saldos.png)
 
 ## O que ele resolve
 
@@ -26,11 +28,30 @@ cp .env.example .env      # troque a senha e a chave JWT
 docker compose up --build
 ```
 
+- **Painel:** http://localhost:4200 (escolha um usuário e um perfil na tela de login de demonstração)
 - Swagger: http://localhost:8080/swagger
 - Health check: http://localhost:8080/health
 - Token de desenvolvimento: `POST /api/auth/token-dev` com `{ "usuario": "ana", "perfil": "Admin" }` (perfis: `Admin`, `Operador`, `Leitor`). Esse endpoint só existe no ambiente Development.
 - O banco sobe com dados de exemplo **fictícios** (2 depósitos, 4 produtos, entradas iniciais).
 - Exemplos prontos de requisição: [`src/Estoque.Api/Estoque.Api.http`](src/Estoque.Api/Estoque.Api.http).
+
+## Painel Angular
+
+| Movimentação com saldo ao vivo | Extrato com estorno |
+| --- | --- |
+| ![Formulário de saída recusada por saldo insuficiente](docs/telas/movimentacao.png) | ![Extrato com movimentação estornada](docs/telas/extrato.png) |
+
+- **Saldos:** indicadores, alerta de reposição (disponível abaixo do mínimo) e tabela filtrável por depósito.
+- **Produtos:** busca paginada no servidor; cadastro e inativação para o perfil Admin, com erros de validação da API exibidos no campo.
+- **Nova movimentação:** entrada, saída, transferência e ajuste de inventário; mostra o saldo do produto em cada depósito e prevê o efeito antes de enviar.
+- **Extrato:** filtros por produto, depósito, tipo e período; estorno com motivo obrigatório.
+- **Idempotência no front:** cada operação gera uma `Idempotency-Key`; reenvios (duplo clique, falha de rede) reutilizam a chave e a API devolve a movimentação original em vez de lançar outra.
+- **Perfis:** o menu e as rotas se adaptam a Admin, Operador e Leitor. A API continua validando tudo; o front só evita telas inúteis.
+- Tema claro e escuro conforme o sistema, layout responsivo e navegável por teclado.
+
+Detalhes de arquitetura e desenvolvimento em [`web/README.md`](web/README.md).
+
+<img src="docs/telas/celular-tema-escuro.png" alt="Painel no celular, tema escuro, perfil Leitor" width="260">
 
 ### Sem Docker para a API (desenvolvimento)
 
@@ -44,7 +65,9 @@ dotnet run --project src/Estoque.Api -- --Database:AplicarMigracoes=true --Datab
 
 ```mermaid
 flowchart LR
-    C[Cliente / Swagger] -->|JWT| API
+    U[Navegador] --> N[nginx + painel Angular]
+    N -->|/api, JWT| API
+    C[Swagger / clientes] -->|JWT| API
     subgraph API[Estoque.Api]
         E[Endpoints + validação] --> S
         W[Worker: expira reservas] --> S
@@ -107,11 +130,13 @@ Erros seguem ProblemDetails (RFC 9457) com um campo `codigo` estável (`saldo_in
 ## Testes
 
 ```bash
-dotnet test        # requer Docker para os testes de integração
+dotnet test                                   # API; requer Docker para os testes de integração
+cd web && npm ci && npx ng test --watch=false # painel
 ```
 
-- **26 unitários** no domínio, sem banco.
+- **27 unitários** no domínio, sem banco.
 - **16 de integração** com a API real e SQL Server em container (Testcontainers), incluindo concorrência e idempotência.
+- **19 no painel** (Vitest): regras do formulário de movimentação, leitura do JWT, interceptor de autenticação e tradução do ProblemDetails.
 - Cobertura medida localmente: Domain 84% (só unitários), Application 80% e Api 66% (integração).
 
 ## Segurança
@@ -119,11 +144,13 @@ dotnet test        # requer Docker para os testes de integração
 - Nenhum segredo no repositório: `.env` (fora do Git) no Docker, User Secrets em desenvolvimento e **Azure Key Vault** em produção (`KeyVault:Uri`; segredos `ConnectionStrings--Estoque` e `Jwt--Chave`, autenticação via `DefaultAzureCredential`/Managed Identity).
 - A API não sobe sem `Jwt:Chave` de pelo menos 32 bytes.
 - Erros 500 não expõem detalhes internos; logs estruturados (Serilog) com `X-Correlation-Id` propagado.
+- Painel servido pelo nginx na mesma origem da API (sem CORS), com Content-Security-Policy, `X-Frame-Options` e token guardado em `sessionStorage` (some ao fechar a aba).
 - Dados de exemplo são fictícios. Não use dump de produção sem mascaramento.
 
 ## Próximos passos
 
-- [ ] Painel Angular (lista de produtos, saldo, extrato, formulário de movimentação)
+- [ ] Telas de reservas e de cadastro de depósitos, categorias e fornecedores no painel
+- [ ] Busca de produto com autocomplete (hoje o painel carrega até 200 produtos nos seletores)
 - [ ] Custo médio ponderado por produto
 - [ ] Lotes e validade com saída FEFO
 - [ ] Importação de entradas por CSV com relatório de erros por linha

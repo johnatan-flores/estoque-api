@@ -9,7 +9,7 @@ permissions:
   contents: read
 
 jobs:
-  build-e-testes:
+  api:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -42,3 +42,29 @@ jobs:
 
       - name: Build da imagem Docker
         run: docker build -t estoque-api:ci .
+
+  painel:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: web
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+
+      - name: Instalar dependências
+        run: npm ci
+
+      - name: Testes (Vitest)
+        run: npx ng test --watch=false
+
+      - name: Build de produção
+        run: npx ng build --configuration production
+
+      - name: Build da imagem Docker
+        run: docker build -t estoque-web:ci .

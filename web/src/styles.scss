@@ -1,0 +1,173 @@
+// Tokens de design. Tema claro por padrão, escuro conforme o sistema operacional.
+:root {
+  --fundo: #f5f6f8;
+  --superficie: #ffffff;
+  --superficie-2: #f0f2f5;
+  --borda: #dfe3e8;
+  --texto: #18202b;
+  --texto-suave: #5d6876;
+  --destaque: #0f766e;
+  --destaque-hover: #0b5f58;
+  --destaque-fundo: #e3f3f1;
+  --sucesso: #15803d;
+  --sucesso-fundo: #e5f4ea;
+  --perigo: #b91c1c;
+  --perigo-fundo: #fbe9e9;
+  --alerta: #a16207;
+  --alerta-fundo: #fbf1dc;
+  --raio: 8px;
+  --sombra: 0 1px 2px rgb(16 24 40 / 6%), 0 4px 12px rgb(16 24 40 / 6%);
+  --fonte: "Segoe UI", system-ui, -apple-system, Roboto, "Helvetica Neue", Arial, sans-serif;
+  --fonte-mono: ui-monospace, "Cascadia Mono", "SF Mono", Consolas, monospace;
+  color-scheme: light;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --fundo: #0e1116;
+    --superficie: #161b22;
+    --superficie-2: #1d242d;
+    --borda: #2b333d;
+    --texto: #e6e9ee;
+    --texto-suave: #98a2b0;
+    --destaque: #2dd4bf;
+    --destaque-hover: #5eead4;
+    --destaque-fundo: #12312e;
+    --sucesso: #4ade80;
+    --sucesso-fundo: #12291b;
+    --perigo: #f87171;
+    --perigo-fundo: #331616;
+    --alerta: #facc15;
+    --alerta-fundo: #2e2610;
+    --sombra: 0 1px 2px rgb(0 0 0 / 40%), 0 4px 12px rgb(0 0 0 / 30%);
+    color-scheme: dark;
+  }
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html, body { margin: 0; height: 100%; }
+
+body {
+  background: var(--fundo);
+  color: var(--texto);
+  font: 15px/1.5 var(--fonte);
+  -webkit-font-smoothing: antialiased;
+}
+
+h1, h2, h3 { margin: 0; line-height: 1.25; }
+h1 { font-size: 1.5rem; font-weight: 650; }
+h2 { font-size: 1.05rem; font-weight: 600; }
+a { color: var(--destaque); }
+
+// ---------- Blocos reutilizados pelas páginas ----------
+.cabecalho-pagina {
+  display: flex; flex-wrap: wrap; gap: 12px; align-items: end; justify-content: space-between;
+  margin-bottom: 20px;
+  p { margin: 4px 0 0; color: var(--texto-suave); font-size: 0.9rem; }
+}
+
+.cartao {
+  background: var(--superficie);
+  border: 1px solid var(--borda);
+  border-radius: var(--raio);
+  padding: 16px;
+}
+
+.barra-filtros {
+  display: flex; flex-wrap: wrap; gap: 12px; align-items: end; margin-bottom: 16px;
+  .campo { min-width: 160px; flex: 1 1 160px; }
+}
+
+.campo {
+  display: grid; gap: 4px;
+  label { font-size: 0.8rem; font-weight: 600; color: var(--texto-suave); }
+  .erro-campo { color: var(--perigo); font-size: 0.8rem; }
+  .ajuda { color: var(--texto-suave); font-size: 0.8rem; }
+}
+
+input, select, textarea {
+  font: inherit; color: var(--texto);
+  background: var(--superficie);
+  border: 1px solid var(--borda);
+  border-radius: 6px;
+  padding: 8px 10px;
+  min-height: 38px;
+  width: 100%;
+  &:focus-visible { outline: 2px solid var(--destaque); outline-offset: 1px; border-color: transparent; }
+  &.invalido { border-color: var(--perigo); }
+  &:disabled { opacity: 0.6; }
+}
+textarea { resize: vertical; min-height: 72px; }
+
+.botao {
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  font: inherit; font-weight: 600; font-size: 0.9rem;
+  min-height: 38px; padding: 0 14px;
+  border-radius: 6px; border: 1px solid var(--borda);
+  background: var(--superficie); color: var(--texto);
+  cursor: pointer; text-decoration: none; white-space: nowrap;
+  &:hover:not(:disabled) { background: var(--superficie-2); }
+  &:focus-visible { outline: 2px solid var(--destaque); outline-offset: 2px; }
+  &:disabled { opacity: 0.55; cursor: not-allowed; }
+  &.primario { background: var(--destaque); border-color: var(--destaque); color: #fff; }
+  &.primario:hover:not(:disabled) { background: var(--destaque-hover); }
+  &.perigo { color: var(--perigo); }
+  &.pequeno { min-height: 30px; padding: 0 10px; font-size: 0.8rem; }
+}
+
+// Tabelas: rolagem horizontal no celular em vez de quebrar o layout.
+.tabela-wrapper {
+  overflow-x: auto;
+  background: var(--superficie);
+  border: 1px solid var(--borda);
+  border-radius: var(--raio);
+}
+
+table.tabela {
+  width: 100%; border-collapse: collapse; font-size: 0.875rem;
+  th, td { padding: 10px 12px; text-align: left; border-bottom: 1px solid var(--borda); white-space: nowrap; }
+  th { font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.04em; color: var(--texto-suave); font-weight: 600; background: var(--superficie-2); }
+  tbody tr:last-child td { border-bottom: 0; }
+  tbody tr:hover { background: var(--superficie-2); }
+  .num { text-align: right; font-variant-numeric: tabular-nums; }
+  .quebra { white-space: normal; min-width: 180px; }
+}
+
+.sku { font-family: var(--fonte-mono); font-size: 0.82rem; }
+.suave { color: var(--texto-suave); }
+
+.selo {
+  display: inline-block; padding: 2px 8px; border-radius: 999px;
+  font-size: 0.75rem; font-weight: 600; background: var(--superficie-2); color: var(--texto-suave);
+  &.sucesso { background: var(--sucesso-fundo); color: var(--sucesso); }
+  &.perigo { background: var(--perigo-fundo); color: var(--perigo); }
+  &.alerta { background: var(--alerta-fundo); color: var(--alerta); }
+  &.destaque { background: var(--destaque-fundo); color: var(--destaque); }
+}
+
+.vazio { padding: 32px 16px; text-align: center; color: var(--texto-suave); }
+
+.erro-bloco {
+  padding: 12px 14px; border-radius: var(--raio);
+  background: var(--perigo-fundo); color: var(--perigo); font-size: 0.9rem; margin-bottom: 16px;
+}
+
+.paginacao {
+  display: flex; gap: 8px; align-items: center; justify-content: space-between; flex-wrap: wrap;
+  margin-top: 12px; font-size: 0.85rem; color: var(--texto-suave);
+  .acoes { display: flex; gap: 8px; }
+}
+
+dialog {
+  border: 1px solid var(--borda); border-radius: var(--raio);
+  background: var(--superficie); color: var(--texto);
+  padding: 20px; width: min(480px, calc(100vw - 32px)); box-shadow: var(--sombra);
+  &::backdrop { background: rgb(10 14 20 / 45%); }
+  form { display: grid; gap: 14px; }
+  .acoes-dialogo { display: flex; gap: 8px; justify-content: flex-end; }
+}
+
+.visualmente-oculto {
+  position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap;
+}
