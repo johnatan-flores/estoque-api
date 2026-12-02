@@ -1,0 +1,41 @@
+### Exemplos para VS Code (REST Client) ou Visual Studio. Suba com: docker compose up --build
+@base = http://localhost:8080
+
+### 1) Token de desenvolvimento (perfis: Admin, Operador, Leitor)
+# @name token
+POST {{base}}/api/auth/token-dev
+Content-Type: application/json
+
+{ "usuario": "ana", "perfil": "Admin" }
+
+###
+@jwt = {{token.response.body.accessToken}}
+
+### 2) Produtos e depósitos (seed já cria alguns)
+GET {{base}}/api/produtos?busca=CAB
+Authorization: Bearer {{jwt}}
+
+###
+# @name depositos
+GET {{base}}/api/depositos
+Authorization: Bearer {{jwt}}
+
+### 3) Saldos e alerta de estoque mínimo
+GET {{base}}/api/saldos
+Authorization: Bearer {{jwt}}
+
+###
+GET {{base}}/api/saldos/abaixo-do-minimo
+Authorization: Bearer {{jwt}}
+
+### 4) Saída idempotente: repita a requisição e veja 200 + Idempotency-Replayed: true
+POST {{base}}/api/movimentacoes/saida
+Authorization: Bearer {{jwt}}
+Content-Type: application/json
+Idempotency-Key: pedido-2026-0001-saida
+
+{ "produtoId": "COLE-O-ID-DO-PRODUTO", "depositoId": "COLE-O-ID-DO-DEPOSITO", "quantidade": 2, "motivo": "Venda balcão" }
+
+### 5) Extrato (mais recente primeiro)
+GET {{base}}/api/movimentacoes?pagina=1&tamanho=20
+Authorization: Bearer {{jwt}}
