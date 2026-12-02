@@ -56,6 +56,7 @@ Detalhes de arquitetura e desenvolvimento em [`web/README.md`](web/README.md).
 ### Sem Docker para a API (desenvolvimento)
 
 ```bash
+dotnet user-secrets init --project src/Estoque.Api
 dotnet user-secrets --project src/Estoque.Api set "ConnectionStrings:Estoque" "Server=localhost;Database=Estoque;User Id=sa;Password=<sua-senha>;TrustServerCertificate=True"
 dotnet user-secrets --project src/Estoque.Api set "Jwt:Chave" "$(openssl rand -base64 48)"
 dotnet run --project src/Estoque.Api -- --Database:AplicarMigracoes=true --Database:PopularDadosExemplo=true
